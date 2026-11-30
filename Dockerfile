@@ -1,4 +1,4 @@
-FROM wehostasia/laravel:nginx-php-8.5
+FROM wehostasia/laravel:nginx-php-8.6
 
 COPY config/ansible/roles/build/templates/queue-worker.conf.j2 /etc/supervisor/conf.d/queue-worker.conf
 RUN apt-get update -y && apt-get install ffmpeg -y && apt install imagemagick -y
