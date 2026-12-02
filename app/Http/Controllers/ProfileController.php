@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Helpers\KeycloakHelper;
 use App\Http\Resources\UserResource;
+use App\Models\User;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 define("KEYCLOAK_USERS", env('KEYCLOAK_URL') . '/auth/admin/realms/' . env('KEYCLOAK_REAMLS_NAME') . '/users');
 
@@ -69,27 +71,20 @@ class ProfileController extends Controller
     public function updateUserProfile(Request $request)
     {
         try {
-            $user = Auth::user();
-            $data = $request->all();
-            $user->update([
-                'first_name' => $data['first_name'],
-                'last_name' => $data['last_name'],
-                'gender' => $data['gender'],
-                'language_id' => $data['language_id']
-            ]);
+            DB::transaction(function () use ($request) {
+                $data = $request->all();
 
-            if (!empty($data['language_code'])) {
-                try {
-                    KeycloakHelper::updateUser($user->email, [
-                        'firstName' => $data['first_name'],
-                        'lastName' => $data['last_name'],
-                        'email' => $user->email,
-                        'attributes' => ['locale' => [$data['language_code']]],
-                    ]);
-                } catch (Exception $e) {
-                    return ['success' => false, 'message' => $e->getMessage()];
-                }
-            }
+                $user = User::findOrFail(Auth::id());
+
+                $user->update([
+                    'first_name'  => $data['first_name'],
+                    'last_name'   => $data['last_name'],
+                    'gender'      => $data['gender'],
+                    'language_id' => $data['language_id'],
+                ]);
+
+                KeycloakHelper::syncUserProfile($user, $data['language_code'] ?? null);
+            });
         } catch (Exception $e) {
             return ['success' => false, 'message' => $e->getMessage()];
         }
