@@ -21,7 +21,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -84,7 +83,7 @@ class ExerciseController extends Controller
         $email = $request->input('email');
         $first_name = $request->input('first_name');
         $last_name = $request->input('last_name');
-        $edit_translation = $request->input('edit_translation');
+        $edit_translation = $request->boolean('edit_translation');
         $hash = !Auth::check() ? $request->input('hash') : null;
         $included_in_acknowledgment = $request->boolean('included_in_acknowledgment');
         $status = !Auth::check() ? Exercise::STATUS_DRAFT : Exercise::STATUS_PENDING;
