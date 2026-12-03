@@ -169,14 +169,20 @@ class AdminController extends Controller
     public function update(Request $request, $id)
     {
         try {
-            $user = User::findOrFail($id);
-            $data = $request->all();
-            $user->update([
-                'first_name' => $data['first_name'],
-                'last_name' => $data['last_name'],
-                'gender' => $data['gender'],
-                'type' => $data['type']
-            ]);
+            DB::transaction(function () use ($request, $id) {
+                $data = $request->all();
+
+                $user = User::findOrFail($id);
+
+                $user->update([
+                    'first_name' => $data['first_name'],
+                    'last_name'  => $data['last_name'],
+                    'gender'     => $data['gender'],
+                    'type'       => $data['type'],
+                ]);
+
+                KeycloakHelper::syncUserProfile($user);
+            });
         } catch (Exception $e) {
             return ['success' => false, 'message' => $e->getMessage()];
         }
