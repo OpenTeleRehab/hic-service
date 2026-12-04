@@ -120,7 +120,7 @@ class EducationMaterialController extends Controller
         $email = $request->input('email');
         $first_name = $request->input('first_name');
         $last_name = $request->input('last_name');
-        $edit_translation = !Auth::check() ? json_decode($request->input('edit_translation')) : false;
+        $edit_translation = $request->boolean('edit_translation');
         $hash = !Auth::check() ? $request->input('hash') : null;
         $included_in_acknowledgment = $request->boolean('included_in_acknowledgment');
         $status = !Auth::check() ? EducationMaterial::STATUS_DRAFT : EducationMaterial::STATUS_PENDING;

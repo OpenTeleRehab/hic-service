@@ -62,7 +62,7 @@ class QuestionnaireController extends Controller
             $email = !Auth::check() ? $request->input('email') : Auth::user()->email;
             $first_name = !Auth::check() ? $request->input('first_name') : Auth::user()->first_name;
             $last_name = !Auth::check() ? $request->input('last_name') : Auth::user()->last_name;
-            $edit_translation = !Auth::check() ? json_decode($request->input('edit_translation')) : false;
+            $edit_translation = $request->boolean('edit_translation');
             $hash = !Auth::check() ? $request->input('hash') : null;
             $included_in_acknowledgment = !Auth::check() ? $request->boolean('included_in_acknowledgment') : 1;
             $status = !Auth::check() ? Exercise::STATUS_DRAFT : Exercise::STATUS_PENDING;
